@@ -1,0 +1,6 @@
+/target
+*.log
+ledger.log
+node1.log
+node2.log
+*.wasm

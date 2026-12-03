@@ -1,0 +1,39 @@
+package lensdb:inventory;
+
+interface types {
+    record item-registered {
+        sku: string,
+        name: string,
+        price-cents: u32,
+    }
+
+    record stock-adjusted {
+        sku: string,
+        delta: s32,
+    }
+
+    variant event {
+        registered(item-registered),
+        adjusted(stock-adjusted),
+    }
+
+    record product-view {
+        sku: string,
+        name: string,
+        price-cents: u32,
+        current-stock: s32,
+    }
+}
+
+world lens {
+    use types.{event, product-view};
+
+    // 1. INVARIANT CHECK: Rejects invalid writes (e.g. overselling)
+    export validate-event: func(e: event) -> result<_, string>;
+
+    // 2. STATE PROJECTION: Modifies in-memory view
+    export apply-event: func(e: event);
+
+    // 3. QUERY API: Reads live state
+    export get-product: func(sku: string) -> option<product-view>;
+}
